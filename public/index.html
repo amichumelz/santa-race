@@ -39,7 +39,7 @@ button,input,select{font:inherit}
 .racer.go .spr{animation:run .8s steps(12) infinite}
 @keyframes run{from{background-position-x:0}to{background-position-x:calc(var(--s) * -12)}}
 .no{position:absolute;left:14%;top:44%;min-width:1.7em;text-align:center;background:#fff;border:2px solid #4a2a1a;border-radius:99px;font-size:11px;font-weight:700;line-height:1.3;padding:0 3px}
-.nm{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);background:#fffffff0;border:2px solid var(--line);border-radius:8px;padding:0 6px;font-size:13px;font-weight:600;white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.nm{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);background:#fffffff0;border:2px solid var(--line);border-radius:8px;padding:0 6px;font-size:var(--nf,13px);font-weight:600;white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
 .me .nm{background:var(--gold)}
 .rk{position:absolute;right:-8px;top:-8px;background:var(--red);color:#fff;border-radius:99px;font-size:12px;font-weight:700;padding:0 6px;border:2px solid #fff}
 .rk.p1{background:var(--gold);color:#3a2a00}
@@ -75,7 +75,7 @@ button,input,select{font:inherit}
   <div class="hud"><div class="hbtns hidden" id="hostHud"><button type="button" id="startBtn">Start</button><button type="button" id="resetBtn">Clear</button></div><div class="clock" id="clock">00:00:08</div></div>
   <div class="cd"><b id="big"></b></div>
   <div class="win hidden" id="win"><h3>🏆 The winner is</h3><strong id="winName"></strong>
-    <div id="winHost" class="hidden"><label><input type="checkbox" id="rmWin"> Remove winner from next race</label><button class="gbtn" type="button" id="againBtn">Race Again?</button></div></div>
+    <div id="winHost" class="hidden"><label><input type="checkbox" id="rmWin" checked> Remove winner from next race</label><button class="gbtn" type="button" id="againBtn">Race Again?</button></div></div>
   <button class="hint hidden" id="sndHint" type="button">🔔 Tap for sound</button>
 </section>
 
@@ -115,9 +115,47 @@ select{height:46px;border-radius:10px;border:2px solid #b8c2d6;background:#fff;p
 .chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .chip.out{opacity:.5;text-decoration:line-through}
 .chip button{border:0;background:none;color:var(--muted);cursor:pointer;width:28px;height:28px;font-size:16px}
+.plist{margin:0;padding-left:26px}
+.plist li{padding:4px 0;border-bottom:1px dashed #d5dcea}
+.plist li.won{color:var(--muted)}
+.plist li.won span{text-decoration:line-through}
+.plist em{font-style:normal;font-weight:600;color:var(--red);margin-left:6px}
+textarea{width:100%;border-radius:10px;border:2px solid #b8c2d6;padding:8px 10px;font:16px/1.4 Fredoka,sans-serif}
+.envbg{position:fixed;inset:0;z-index:50;background:#0b1433cc;display:grid;place-items:center;padding:16px;overflow:hidden}
+.envbox{position:relative;z-index:2;text-align:center;color:#fff;max-width:420px;width:100%}
+.envbox h2{font-size:clamp(26px,6vw,36px);margin:0 0 100px;text-wrap:balance}
+.envelope{position:relative;width:min(300px,82vw);aspect-ratio:3/2;margin:0 auto;background:#b81e31;border-radius:10px;box-shadow:0 14px 30px #0008;animation:wob 1.6s ease-in-out infinite}
+.envelope.open{animation:none}
+@keyframes wob{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) scale(1.03)}}
+.letter{position:absolute;left:7%;right:7%;top:8%;bottom:8%;background:#fffdf5;border-radius:8px;z-index:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:10px;color:var(--ink);transition:transform .9s .35s cubic-bezier(.2,1.3,.4,1)}
+.letter small{font-size:14px;color:var(--muted)}
+.letter b{font-size:clamp(20px,5.5vw,26px);line-height:1.15;color:var(--red);text-wrap:balance}
+.envelope.open .letter{transform:translateY(-50%) scale(1.06)}
+.pocket{position:absolute;inset:0;z-index:2;border-radius:10px;background:#d7263d;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.flap{position:absolute;left:0;right:0;top:0;height:62%;z-index:3;background:#c21f34;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .5s ease-in,z-index 0s .25s;display:grid;place-items:end center}
+.envelope.open .flap{transform:rotateX(180deg);z-index:0}
+.seal{width:46px;height:46px;margin-bottom:-6px;border-radius:50%;background:var(--gold);color:#8a5a00;font-style:normal;font-size:24px;display:grid;place-items:center;border:3px solid #e2a810}
+.envelope.open .seal{opacity:0}
+.envmsg{margin:22px 0 14px;font-size:17px;min-height:1.5em}
+.confetti{position:absolute;inset:0;pointer-events:none;z-index:1}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;animation:cf linear forwards}
+@keyframes cf{to{transform:translate(var(--dx),110vh) rotate(720deg)}}
 .hidden{display:none!important}
 .small{font-size:13px;color:var(--muted)}
 </style>
+<div class="envbg hidden" id="envBg" role="dialog" aria-modal="true" aria-labelledby="envTitle">
+  <div class="confetti" id="confetti"></div>
+  <div class="envbox">
+    <h2 id="envTitle"></h2>
+    <div class="envelope" id="envelope">
+      <div class="letter"><small id="envSmall">Your prize</small><b id="envPrize"></b></div>
+      <div class="pocket"></div>
+      <div class="flap"><i class="seal">★</i></div>
+    </div>
+    <p class="envmsg" id="envMsg"></p>
+    <div class="row" style="justify-content:center"><button class="gbtn" type="button" id="openEnv">Open envelope 💌</button><button class="btn alt hidden" type="button" id="closeEnv">Close</button></div>
+  </div>
+</div>
 <main class="wrap">
   <section class="board" id="board">
     <h2>🏆 Results</h2>
@@ -159,6 +197,15 @@ select{height:46px;border-radius:10px;border:2px solid #b8c2d6;background:#fff;p
       <div class="note" id="hnote"></div>
     </div>
     <div class="card">
+      <h2>🎁 Lucky draw prizes</h2>
+      <ol class="plist" id="plist"></ol>
+      <div id="prizeHost" class="hidden">
+        <label class="f" for="prizeTxt" style="margin-top:12px">Edit prizes (one per line)</label>
+        <textarea id="prizeTxt" rows="7"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn alt" type="button" id="savePrizes">Save prizes</button><button class="btn alt" type="button" id="resetPrizes">Reset winners</button></div>
+      </div>
+    </div>
+    <div class="card">
       <h2>How to play</h2>
       <p>1. The host shares the normal link (without the host key). 2. Everyone opens it on their own phone, types their name and picks a Santa colour. 3. The host presses Start and everyone watches the same race. The winner is random.</p>
       <p class="small">Tap 🔊 once on each phone to hear the sounds (phones on silent mode may stay quiet). The host can add names for people who can't join themselves.</p>
@@ -175,7 +222,7 @@ const SUITS=[["Red","#d7263d"],["Green","#2fcf3f"],["Blue","#2f5fdc"],["Purple",
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const cleanName=v=>String(v==null?"":v).replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,20);
 const cleanC=v=>{v=Number(v);return Number.isInteger(v)&&v>=0&&v<SUITS.length?v:0};
-let canHost=false,local=false,ws=null,skew=0,srvRacers=[];
+let canHost=false,local=false,ws=null,skew=0,srvRacers=[],prizes=[],envClosedFor=null,envFxFor=null;
 const now=()=>Date.now()+skew;
 const Q=new URLSearchParams(location.search);
 const ROOM=(Q.get("room")||"main").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,40)||"main";
@@ -259,7 +306,7 @@ function validRace(d){
   const dur=Math.min(60,Math.max(3,Number(d.dur)||8));
   const ro=d.roster.slice(0,150).map(r=>({k:String(r&&r.k||"").slice(0,200),name:cleanName(r&&r.name),c:cleanC(r&&r.c)})).filter(r=>r.name);
   const out=Array.isArray(d.out)?d.out.slice(0,300).map(x=>String(x).slice(0,200)):[];
-  return ro.length?{startAt:d.startAt,seed:d.seed|0,dur,roster:ro,out}:null;
+  return ro.length?{startAt:d.startAt,seed:d.seed|0,dur,roster:ro,out,hasPrize:!!d.hasPrize,opened:!!d.opened,prize:d.prize?String(d.prize).slice(0,80):null}:null;
 }
 
 /* ---------- drawing the race ---------- */
@@ -275,14 +322,14 @@ function layout(){
   geo={W,H,gt,gh,s,L,x0:90+Math.round(gh*.35)};
   const key=(race?race.seed:"L")+"|"+W+"|"+H+"|"+list.map(r=>r.k+r.name+r.c).join(",");
   if(key===sig)return;sig=key;
-  const showNames=n<=30;
+  scene.style.setProperty("--nf",(s<50?10:s<64?12:13)+"px");
   world.innerHTML=`<div class="line start" style="left:${geo.x0}px"></div><div class="line" id="fin" style="left:${geo.x0+L}px"></div>`;
   els=list.map((r,i)=>{
     const y=gt+((i+.5)/n)*gh-s*.92,slant=(y+s-gt)*.35;
     const d=document.createElement("div");d.className="racer"+(r.k===myKey()?" me":"");
     d.style.cssText=`--s:${s}px;--suit:${SUITS[r.c][1]};z-index:${10+i}`;
-    d.innerHTML=`<div class="spr" style="background-image:url(run-${r.c}.webp)"></div><b class="no">${i+1}</b><span class="rk hidden"></span>`;
-    if(showNames||r.k===myKey()){const t=document.createElement("span");t.className="nm";t.textContent=r.name;d.appendChild(t)}
+    d.innerHTML=`<div class="spr" style="background-image:url(run-${r.c}.webp)"></div><span class="rk hidden"></span>`;
+    {const t=document.createElement("span");t.className="nm";t.textContent=r.name;d.appendChild(t)}
     world.appendChild(d);return{d,y,slant,rk:d.querySelector(".rk")};
   });
 }
@@ -330,6 +377,7 @@ function renderBoard(){
 
 /* ---------- panels ---------- */
 function renderPanels(){
+  renderPrizes();renderEnv();
   const list=roster(),out=outList();
   if(list.length>lastRoster&&lastRoster>0)ding();lastRoster=list.length;
   $("#joinCard").classList.toggle("hidden",!!joined);$("#meCard").classList.toggle("hidden",!joined);
@@ -345,6 +393,34 @@ function renderPanels(){
   }
 }
 const note=(id,t)=>{$(id).textContent=t||""};
+function renderPrizes(){
+  const ol=$("#plist");ol.innerHTML="";
+  if(!prizes.length){const li=document.createElement("li");li.textContent="No prizes set yet.";ol.appendChild(li)}
+  for(const x of prizes){const li=document.createElement("li");const sp=document.createElement("span");sp.textContent=x.name;li.appendChild(sp);
+    if(x.winner){li.className="won";const em=document.createElement("em");em.textContent="→ "+x.winner;li.appendChild(em)}ol.appendChild(li)}
+  $("#prizeHost").classList.toggle("hidden",!canHost);
+  const ta=$("#prizeTxt");if(canHost&&document.activeElement!==ta&&!ta.dataset.dirty)ta.value=prizes.map(x=>x.name).join("\n");
+}
+function confetti(){const c=$("#confetti");c.innerHTML="";const cols=["#d7263d","#f6c33b","#2fcf3f","#2f5fdc","#e52f9a","#fff"];
+  for(let i=0;i<70;i++){const e=document.createElement("i");e.style.cssText=`left:${Math.random()*100}%;background:${cols[i%cols.length]};--dx:${(Math.random()*160-80).toFixed(0)}px;animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;animation-delay:${(Math.random()*.6).toFixed(2)}s`;c.appendChild(e)}}
+function renderEnv(){
+  const show=!!(race&&race.hasPrize&&phase(now())==="done"&&envClosedFor!==race.seed&&order.length);
+  $("#envBg").classList.toggle("hidden",!show);if(!show)return;
+  const w=race.roster[order[0]],mine=w.k===myKey(),canOpen=mine||canHost;
+  $("#envTitle").textContent=mine?"🎉 You won! Open your prize":"🎉 "+w.name+" won a prize!";
+  const env=$("#envelope");
+  if(race.opened&&race.prize){
+    $("#envPrize").textContent=race.prize;$("#envSmall").textContent=mine?"You got":w.name+" got";
+    env.classList.add("open");$("#openEnv").classList.add("hidden");$("#closeEnv").classList.remove("hidden");
+    $("#envMsg").textContent="Congratulations "+w.name+"! 🎄";
+    if(envFxFor!==race.seed){envFxFor=race.seed;confetti();fanfare()}
+  }else{
+    env.classList.remove("open");$("#closeEnv").classList.add("hidden");
+    $("#openEnv").classList.toggle("hidden",!canOpen);
+    $("#openEnv").textContent=mine?"Open envelope 💌":"Open for "+w.name+" 💌";
+    $("#envMsg").textContent=canOpen?"":"Waiting for "+w.name+" to open the envelope…";
+  }
+}
 
 /* ---------- actions (sent to the server) ---------- */
 function send(o){if(local)return localApply(o);if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true}note(canHost?"#hnote":"#mnote","Not connected yet, trying again…");return false}
@@ -353,7 +429,7 @@ function leave(){joined=null;store.set("sr-me",null);send({t:"leave"});sig="";re
 function removeRacer(k){send({t:"remove",k})}
 function start(){
   ac();const rm=race&&phase(now())==="done"&&$("#rmWin").checked&&order.length?race.roster[order[0]].k:null;
-  note("#hnote","");$("#rmWin").checked=false;send({t:"start",dur:+$("#dur").value,rm});
+  note("#hnote","");send({t:"start",dur:+$("#dur").value,rm});
 }
 /* solo mode when the file is opened straight from disk */
 function localApply(o){
@@ -363,11 +439,17 @@ function localApply(o){
   if(o.t==="add")st.racers["m-"+Math.random().toString(36).slice(2)]={name:o.name,c:Math.floor(Math.random()*SUITS.length)};
   if(o.t==="remove")delete st.racers[o.k];
   if(o.t==="clear")st.racers={};
+  if(!st.prizes)st.prizes=["JBL speaker wireless","Sony headphone wireless","Ogawa neck massage","Polaroid Instax","Montigo bottle","Ogawa U-shape travel pillow","Air fryer"].map(n=>({name:n,winner:""}));
+  if(o.t==="prizes")st.prizes=o.list.map(n=>({name:n,winner:(st.prizes.find(p=>p.name===n)||{}).winner||""}));
+  if(o.t==="prizereset")st.prizes.forEach(p=>p.winner="");
+  if(o.t==="open"&&st.race&&st.race.prizeIdx!=null){st.race.opened=true;st.prizes[st.race.prizeIdx].winner=st.race.roster[order[0]].name}
   if(o.t==="reset")st.race=null;
   if(o.t==="start"){const out=(st.race&&st.race.out||[]).slice();if(o.rm)out.push(o.rm);
     const ro=Object.entries(st.racers).filter(([k])=>!out.includes(k)).map(([k,v])=>({k,name:v.name,c:v.c})).sort((a,b)=>a.name.localeCompare(b.name));
-    if(ro.length)st.race={startAt:Date.now()+5000,dur:o.dur,seed:Math.floor(Math.random()*2**31),roster:ro,out}}
-  onState({racers:Object.entries(st.racers).map(([k,v])=>({k,...v})),race:st.race});return true;
+    const left=st.prizes.map((p,i)=>p.winner?-1:i).filter(i=>i>=0);
+    if(ro.length)st.race={startAt:Date.now()+5000,dur:o.dur,seed:Math.floor(Math.random()*2**31),roster:ro,out,prizeIdx:left.length?left[Math.floor(Math.random()*left.length)]:null}}
+  const pr=st.race?{...st.race,hasPrize:st.race.prizeIdx!=null,prize:st.race.opened?st.prizes[st.race.prizeIdx].name:null}:null;
+  onState({racers:Object.entries(st.racers).map(([k,v])=>({k,...v})),race:pr,prizes:st.prizes});return true;
 }
 $("#joinForm").addEventListener("submit",e=>{e.preventDefault();const n=cleanName($("#nm").value);if(!n){note("#jnote","Please type your name first.");$("#nm").focus();return}note("#jnote","");join(n,pick)});
 $("#editBtn").onclick=()=>{joined=null;renderPanels();$("#nm").focus()};
@@ -375,11 +457,17 @@ $("#leaveBtn").onclick=leave;
 for(const id of["#startBtn","#startBtn2","#againBtn"])$(id).onclick=start;
 for(const id of["#resetBtn","#resetBtn2"])$(id).onclick=()=>send({t:"reset"});
 $("#addForm").addEventListener("submit",e=>{e.preventDefault();const n=cleanName($("#addNm").value);if(!n)return;$("#addNm").value="";send({t:"add",name:n})});
+$("#openEnv").onclick=()=>{ac();send({t:"open"})};
+$("#closeEnv").onclick=()=>{envClosedFor=race&&race.seed;renderEnv()};
+$("#prizeTxt").addEventListener("input",e=>{e.target.dataset.dirty="1"});
+$("#savePrizes").onclick=()=>{const list=$("#prizeTxt").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,40);delete $("#prizeTxt").dataset.dirty;send({t:"prizes",list});note("#hnote","Prizes saved.")};
+$("#resetPrizes").onclick=()=>{send({t:"prizereset"});note("#hnote","Prize winners cleared.")};
 $("#clearBtn").onclick=()=>{send({t:"clear"});note("#hnote","Name list cleared.")};
 
 /* ---------- connect (WebSocket to the Cloudflare Durable Object) ---------- */
 function onState(m){
   srvRacers=Array.isArray(m.racers)?m.racers.slice(0,200):[];
+  prizes=Array.isArray(m.prizes)?m.prizes.slice(0,40).map(x=>({name:String(x&&x.name||"").slice(0,80),winner:x&&x.winner?cleanName(x.winner):""})).filter(x=>x.name):[];
   const nr=m.race?validRace(m.race):null;
   if(JSON.stringify(nr)!==JSON.stringify(race)){race=nr;prep();lastPhase=""}
   sig="";renderPanels();
